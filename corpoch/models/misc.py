@@ -176,6 +176,9 @@ class DiscordUser(AbstractUser):
 		streak = 0
 		streak_round = None
 		for round in MatchRound.objects.filter(winner__user=self):
+			if not round.steg:
+				continue
+
 			if round.winner.check_ch_name(round.steg.players[0].profile_name):
 				ply_steg = round.steg.players[0]
 			else:
@@ -282,6 +285,7 @@ class DiscordUser(AbstractUser):
 
 	def save(self, *args, **kwargs):
 		if not self.discord_avatar:
+			super().save()
 			return # Break early as user object is only partial
 
 		#This function uses the internal __accent_color as a check to prevent discord users leaving it auto-set

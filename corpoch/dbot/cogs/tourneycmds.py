@@ -25,6 +25,9 @@ class DiscordMatch():
 		self.confirm_cancel = False
 		self.player_input = False
 
+		#Prevents endless re-rolling for random TB pick
+		self.random_pick = None
+
 	async def init(self) -> bool:
 		if self.matchDb:
 			self.load_match()
@@ -139,6 +142,10 @@ class DiscordMatch():
 
 	def add_round(self):
 		self.matchDb.add_round()
+		if self.tiebreaker and self.ruleset.tb_ruleset == 'random':
+			if self.random_pick and self.current_round.chart != self.random_pick:
+				self.current_round.chart = self.random_pick #Force the already picked chart
+				self.current_round.save()
 
 	def add_save(self, player, chart):
 		self.matchDb.add_save(player, chart)

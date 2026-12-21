@@ -109,8 +109,6 @@ class DiscordQualifierView(discord.ui.View):
 			return
 		elif self.qualifier == None:#Only one qualifier
 				self.qualifier = self.qualifiers[0]
-				self.qualifier.chart = await self.qualifier.charts.afirst()
-
 		if self.qualifier:
 			self.upload.disabled = False
 			try:
