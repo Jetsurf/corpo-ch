@@ -264,6 +264,23 @@ def group_view(request: HttpRequest, tournament_pk, bracket_pk, group_pk):
 	context = app_version(context)
 	return render(request, "group.html", context=context)
 
+def qualifier_view(request: HttpRequest, qualifier_pk):
+	from corpoch.models import Qualifier
+
+	if not qualifier_pk or qualifier_pk == "None":
+		return HttpResponse("Can't find a qualifier if you don't provide one!", status=404)
+	else:
+		qualifier = get_object_or_404(Qualifier, id=qualifier_pk)
+
+	if qualifier.results_revealed:
+		submissions = qualifier.top_submissions()
+	else:
+		submissions = None
+
+	context = { 'logged_in_user' : logged_in_user(request), 'qualifier' : qualifier, 'submissions' : submissions }
+	context = app_version(context)
+	return render(request, "qualifier.html", context=context)
+
 def livematches(request: HttpRequest):
 	from corpoch.models import Match, DiscordUser
 

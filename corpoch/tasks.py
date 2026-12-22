@@ -115,15 +115,9 @@ def submit_final_sheet(qualifier_id, *args, **kwargs):
 	sheet.login()
 	quali = Qualifier.objects.get(id=qualifier_id)
 	print(f"Submitting final scores for qualifier {quali}")
-	for ply in TournamentPlayer.objects.all().filter(tournament=quali.tournament):
-		objs = QualifierSubmission.objects.all().filter(player=ply)
-		subs = sorted(objs, key=lambda i: i.steg.players[0].score)
-		if len(subs) > 0 and len(subs) >= quali.required_submissions:
-			print(f"Submitting Final Score for {ply} - {subs[-1].steg.players[0].score}")
-			sheet.set_submission(subs[-1])
-			sheet.submit_qualifier()
-		else:
-			print(f"Player {ply} did not meet submission requirements!")
+	for submission in quali.top_submissions():
+		sheet.set_submission(submission)
+		sheet.submit_qualifier()
 
 	close_old_connections()
 
@@ -219,5 +213,16 @@ def process_matches():
 		print(f"Processed match {match.id} {match} for stats")
 		match.processed = True
 		match.save()
+
+	close_old_connections()
+
+@app.task
+def process_qualifiers():
+	close_old_connections()
+	for submission in QualifierSubmission.objects.filter(processed=False):
+		submission.qualifier.stats.update_stats(submission.play_stats)
+		submission.processed = True
+		submission.qualifier.save()
+		submission.save()
 
 	close_old_connections()

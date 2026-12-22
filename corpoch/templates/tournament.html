@@ -39,6 +39,9 @@ property="og:description">
 					<tr><td>Matches</td><td>{{tournament.matches.count|intcomma}}</td></tr>
 					<tr><td>Songs Played</td><td>{{tournament.rounds.count|intcomma}}</td></tr>
 					<tr><td>Bans</td><td>{{tournament.bans.count|intcomma}}</td></tr>
+					{% if tournament.config.gsheet %}
+						<tr><td>Airtable</td><td><a href="{{tournament.config.gsheet}}">Google Sheets Link</a></td></tr>
+					{% endif %}
 					<tr><td>CH Version</td><td>{{tournament.config.version}}</td></tr>
 				</tbody>
 			</table>
