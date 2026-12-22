@@ -34,7 +34,7 @@ property="og:description">
 					<tr><td>Tournament/Bracket</td>
 						<td>
 							{% if qualifier.bracket %}
-							<a href="{% url 'tournament' qualifier.tournament.short_name qualifier.bracket %}">{{qualifier.bracket}}</a>
+							<a href="{% url 'bracket' qualifier.tournament.short_name qualifier.bracket.short_name %}">{{qualifier.bracket}}</a>
 							{% elif qualifier.tournament %}
 							<a href="{% url 'tournament' qualifier.tournament.short_name %}">{{qualifier.tournament}}</a>
 							{% else %}-
@@ -43,8 +43,8 @@ property="og:description">
 					</tr>
 					<tr><td>Chart Name</td><td>{{qualifier.chart}}</td></tr>
 					<tr><td>Instrument</td><td>{{qualifier.chart.instrument|title}}</td></tr>
-					{% if qualifier.gsheet %}
-						<tr><td>Qualifier Sheet</td><td><a href="{{qualifier.gsheet}}">Google Sheets Link</a></td></tr>
+					{% if qualifier.gsheet and qualifier.results_revealed %}
+						<tr><td>Results Sheet</td><td><a href="{{qualifier.gsheet}}">Google Sheets Link</a></td></tr>
 					{% endif %}
 					{% if qualifier.chart.sngfile %}
 						<tr><td>Download (CH 1.1 ONLY)</td><td><a href="{{qualifier.chart.sngfile.url}}">Link</a></td></tr>

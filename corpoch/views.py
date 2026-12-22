@@ -208,18 +208,23 @@ def round(request: HttpRequest, match_pk, round_pk):
 	return render(request, "round.html", context=context)
 
 def tournament_view(request: HttpRequest, tournament_pk):
-	from corpoch.models import Tournament, Bracket
+	from corpoch.models import Tournament, Qualifier
 	if not tournament_pk or tournament_pk == "None":
 		return HttpResponse("Can't find a tournament if you don't provide one!", status=404)
 	else:
 		tourney = get_object_or_404(Tournament, short_name=tournament_pk)
 
-	context = {	'logged_in_user' : logged_in_user(request),	'tournament' : tourney,	}
+	try:
+		quali = Qualifier.objects.get(tournament=tourney, bracket=None)
+	except Qualifier.DoesNotExist:
+		quali = None
+
+	context = {	'logged_in_user' : logged_in_user(request),	'tournament' : tourney, 'qualifier' : quali }
 	context = app_version(context)
 	return render(request, "tournament.html", context=context)
 
 def bracket_view(request: HttpRequest, tournament_pk, bracket_pk):
-	from corpoch.models import Tournament, Bracket
+	from corpoch.models import Tournament, Bracket, Qualifier
 	if not tournament_pk or tournament_pk == "None":
 		return HttpResponse("Can't find a tournament if you don't provide one!", status=404)
 	else:
@@ -233,7 +238,12 @@ def bracket_view(request: HttpRequest, tournament_pk, bracket_pk):
 		except Bracket.DoesNotExist:
 			return Http404("Bracket found/valid")
 
-	context = { 'logged_in_user' : logged_in_user(request), 'bracket' : bracket }
+	try:
+		quali = Qualifier.objects.get(tournament=tournament, bracket=bracket)
+	except Qualifier.DoesNotExist:
+		quali = None
+
+	context = { 'logged_in_user' : logged_in_user(request), 'bracket' : bracket, 'qualifier' : quali }
 	context = app_version(context)
 	return render(request, "bracket.html", context=context)
 
