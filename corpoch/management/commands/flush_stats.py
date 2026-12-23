@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from corpoch.models import Tournament, Bracket, Group, TournamentPlayer, DiscordUser, Match, Chart
+from corpoch.models import Tournament, Bracket, Group, TournamentPlayer, DiscordUser, Match, Chart, Qualifier, QualifierSubmission
 from corpoch.types import Stats
 
 class Command(BaseCommand):
@@ -34,3 +34,10 @@ class Command(BaseCommand):
         for match in Match.objects.all():
             match.processed = False
             match.save()
+
+        for qualifier in Qualifier.objects.all():
+            qualifier.stats = Stats()
+            qualifier.save()
+            for submission in QualifierSubmission.objects.filter(qualifier=qualifier):
+                submission.processed = False
+                submission.save()

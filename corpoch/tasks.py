@@ -179,7 +179,7 @@ def update_oauth_tokens():
 	close_old_connections()
 
 @app.task
-def process_matches():
+def process_stats():
 	close_old_connections()
 	for match in Match.objects.filter(finished=True, processed=False):
 		for round in match.rounds:
@@ -214,13 +214,9 @@ def process_matches():
 		match.processed = True
 		match.save()
 
-	close_old_connections()
-
-@app.task
-def process_qualifiers():
-	close_old_connections()
 	for submission in QualifierSubmission.objects.filter(processed=False):
 		submission.qualifier.stats.update_stats(submission.play_stats)
+		print(f"Processed qualifier submission {submission.qualifier} - {submission.id} for stats")
 		submission.processed = True
 		submission.qualifier.save()
 		submission.save()

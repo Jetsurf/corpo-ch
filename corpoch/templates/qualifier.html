@@ -13,14 +13,11 @@
 {% include 'partials/navbar.html' %}
 <!--- Discord Embed for URL hotlinks --->
 <meta content="{{qualifier}}&#10;Qualifier" property="og:title">
-<meta content="Submissions: {{.rounds.count}}
-Total Score: {{chart.stats.score|intcomma}}
-Notes Hit: {{chart.stats.notes_hit_percent|floatformat:2}}%"
+<meta content="Submissions: {{qualifier.submissions.count}}
+Total Score Earned: {{qualifier.stats.score|intcomma}}
+Total Notes Hit: {{qualifier.stats.notes_hit_percent|floatformat:2}}%"
 property="og:description">
 <meta content="{% url 'qualifier' qualifier.id %}" property="og:url">
-{% if chart.icon %}
-<meta content="{{qualifier.chart.icon.img.url}}" property="og:image">
-{% endif %}
 
 <html>
 <body>
