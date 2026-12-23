@@ -164,7 +164,7 @@ class DiscordUser(AbstractUser):
 	@property
 	def latest_matches(self):
 		#Return only latest 3 rounds
-		queryset = self.matches.order_by("ended_on")
+		queryset = self.matches.order_by("-ended_on")
 		if len(queryset) > 2:
 			return queryset[:3]
 		else:

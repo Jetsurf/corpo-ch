@@ -385,7 +385,7 @@ class QualifierSubmissionAdmin(admin.ModelAdmin):
 				staff = True
 			except DiscordUser.DoesNotExist:
 				pass
-			if not staff or (obj and not obj.screenshot):
+			if not user.is_superuser and (not staff or (obj and not obj.screenshot)):
 				form.base_fields['steg'].disabled = True
 		return form
 
