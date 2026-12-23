@@ -37,6 +37,9 @@ property="og:description">
 					<tr><td>Bans per player</td><td>{{bracket.ruleset.num_bans}}</td></tr>
 					<tr><td>Active Players</td><td>{{bracket.active_players.count}}</td></tr>
 					<tr><td>Total Players</td><td>{{bracket.players.count}}</td></tr>
+					{% if qualifier %}
+						<tr><td>Qualifier</td><td><a href="/qualifier/{{qualifier.id}}">{{qualifier}} Qualifier</a></td></tr>
+					{% endif %}
 				</tbody>
 			</table>
 		</section>

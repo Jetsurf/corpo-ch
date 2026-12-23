@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %}{{qualifier}} - Qualifier Stats{% endblock %}
+{% block style %}
+{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static 'mainapp/css/login.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'mainapp/css/qualifier.css' %}">
+
+{% endblock %}
+{% block body %}data-spy="scroll" data-target=".navbar" data-offset="50"{% endblock %}
+{% block content %}
+{% include 'partials/navbar.html' %}
+<!--- Discord Embed for URL hotlinks --->
+<meta content="{{qualifier}}&#10;Qualifier" property="og:title">
+<meta content="Submissions: {{qualifier.submissions.count}}
+Total Score Earned: {{qualifier.stats.score|intcomma}}
+Total Notes Hit: {{qualifier.stats.notes_hit_percent|floatformat:2}}%"
+property="og:description">
+<meta content="{% url 'qualifier' qualifier.id %}" property="og:url">
+
+<html>
+<body>
+<div id="main">
+	<div class="w3-cell w3-container", id="qualifier-info">
+		<section id="info" class="status">
+			<h2>{{qualifier}} - Qualifier</h2>
+			<hr>
+			<table class="table table-striped table-hover table-bordered">
+				<tbody>
+					<tr><td>Tournament/Bracket</td>
+						<td>
+							{% if qualifier.bracket %}
+							<a href="{% url 'bracket' qualifier.tournament.short_name qualifier.bracket.short_name %}">{{qualifier.bracket}}</a>
+							{% elif qualifier.tournament %}
+							<a href="{% url 'tournament' qualifier.tournament.short_name %}">{{qualifier.tournament}}</a>
+							{% else %}-
+							{% endif %}
+						</td>
+					</tr>
+					<tr><td>Chart Name</td><td>{{qualifier.chart}}</td></tr>
+					<tr><td>Instrument</td><td>{{qualifier.chart.instrument|title}}</td></tr>
+					{% if qualifier.gsheet and qualifier.results_revealed %}
+						<tr><td>Results Sheet</td><td><a href="{{qualifier.gsheet}}">Google Sheets Link</a></td></tr>
+					{% endif %}
+					{% if qualifier.chart.sngfile %}
+						<tr><td>Download (CH 1.1 ONLY)</td><td><a href="{{qualifier.chart.sngfile.url}}">Link</a></td></tr>
+					{% endif %}
+				</tbody>
+			</table>
+		</section>
+	</div>
+
+	<div class="w3-cell w3-container", id="qualifier-play-stats">
+		<section id="stats" class="status">
+			<h2>Play Stats</h2>
+			<hr>
+			<table class="table table-striped table-hover table-bordered">
+				<tbody>
+					<tr><td>Submissions</td><td>{{qualifier.submissions.count}}</td></tr>
+					<tr><td>Notes Hit/Total - Miss Average</td><td>{{qualifier.stats.notes_hit|intcomma}}/{{qualifier.stats.total_notes|intcomma}} ({{qualifier.stats.notes_hit_percent|floatformat:2}}%) - {% widthratio qualifier.stats.notes_missed qualifier.submissions.count 1 %}</td></tr><!--- Widthratio here divides --->
+					<tr><td>Excess Hits (Overstrums) - Average</td><td>{{qualifier.stats.excess_hits|intcomma}} - {% widthratio qualifier.stats.excess_hits qualifier.submissions.count 1 %}</td></tr>
+					<tr><td>Ghosts - Average</td><td>{{qualifier.stats.frets_ghosted|intcomma}} - {% widthratio qualifier.stats.frets_ghosted qualifier.submissions.count 1 %}</td></tr>
+					<tr><td>SP Earned/Total</td><td>{{qualifier.stats.sp_phrases_earned|intcomma}}/{{qualifier.stats.sp_phrases_total|intcomma}} ({{qualifier.stats.sp_phrases_earned_percent}}%)</td></tr>
+					<tr><td>Total Score</td><td>{{qualifier.stats.score|intcomma}}</td></tr>
+					{% if qualifier.results_revealed %}
+					<tr><td><img class="fc-img" src="{% static  'fc.png' %}" width="28" height="28"/> FC's</td><td>{{qualifier.stats.fcs}}</td></tr>
+					{% endif %}
+				</tbody>
+			</table>
+		</section>
+	</div>
+</div>
+{% if qualifier.results_revealed %}
+<div class="w3-cell w3-container" id="leaderboard-stats">
+	<section id="leaderboard" class="status">
+		<h2>Submissions Leaderboard</h2>
+		<hr>
+		<table class="table table-striped table-hover table-bordered">
+			<thead>
+				<tr>
+					<th>Player</th>
+					<th>User</th>
+					<th>Screenshot</th>
+					<th>Score</th>
+					<th>Notes Hit - Percent</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for submission in submissions %}
+				<tr>
+					<td align="center"><a href="{% url 'player' submission.player.id %}">{{submission.player.ch_name}}</a></td>
+					<td align="center"><a href="{% url 'profile' submission.player.user.id %}">{{submission.player.user.global_name}}</a></td>
+					<td align="center">
+						{% if submission.screenshot %}
+							<button onclick="window.location.href='{{submission.screenshot.url}}'" class="btn btn-dark">Link</button></a>
+						{% else %}-
+						{% endif %}
+					</td>
+					<td align="center">{{submission.play_stats.score|intcomma}}</td>
+					<td align="center">
+						{% if submission.play_stats.is_pfc %}
+							{% if submission.play_stats.controller_type == "Drums" %}
+								<img class="fc-img" src="{% static 'pfcd.png' %}" width="28" height="28"/>
+							{% else %}
+								<imt class="fc-img" src="{% static 'pfcg.png' %}" width="28" height="28">
+							{% endif %}	
+						{% elif submission.play_stats.is_fc %}
+							<img class="fc-img" src="{% static  'fc.png' %}" width="24" height="24"/>
+						{% else %}
+							{{submission.play_stats.notes_hit|intcomma}}/{{submission.play_stats.total_notes|intcomma}} - {{submission.play_stats.notes_hit_percent}}%
+						{% endif %}
+					</td>
+
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</section>
+</div>
+{% endif %}
+</body>
+</html>
+{% endblock %}
+{% block js%}
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+	<script src="{% static 'mainapp/bootstrap/js/bootstrap.min.js' %}"></script>
+	<script src="{% static 'mainapp/js/script.js'%}"></script>
+{% endblock %}
+

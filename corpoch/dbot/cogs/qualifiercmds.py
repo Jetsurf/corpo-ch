@@ -109,17 +109,12 @@ class DiscordQualifierView(discord.ui.View):
 			return
 		elif self.qualifier == None:#Only one qualifier
 				self.qualifier = self.qualifiers[0]
-				self.qualifier.chart = await self.qualifier.charts.afirst()
-
 		if self.qualifier:
 			self.upload.disabled = False
 			try:
 				self.user = await DiscordUser.objects.aget(id=self.ctx.user.id)
 			except DiscordUser.DoesNotExist:
-				self.user = DiscordUser(id=self.ctx.user.id,
-					global_name=self.ctx.user.global_name if self.ctx.user.global_name else self.ctx.user.display_name,
-					avatar=self.ctx.user.display_avatar.url
-				)
+				self.user = DiscordUser(id=self.ctx.user.id, global_name=self.ctx.user.global_name if self.ctx.user.global_name else self.ctx.user.display_name)
 				await self.user.asave()
 			try:
 				self.ply = await TournamentPlayer.objects.aget(user=self.user, tournament=self.qualifier.tournament)

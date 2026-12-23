@@ -1,4 +1,4 @@
-import uuid
+import random, uuid
 from itertools import chain
 
 from django.db import models
@@ -225,6 +225,8 @@ class MatchAbstract(models.Model):
 				picked = self.previous_round.loser
 			else:
 				picked = self.current_round.winner
+		elif self.tiebreaker and self.ruleset.tb_ruleset == 'random':
+			picked = None
 		elif self.ruleset.pick_ruleset == "loserpicks":
 			if self.rounds.count() == 1:
 				if self.defer:
@@ -297,9 +299,11 @@ class MatchAbstract(models.Model):
 		if self.tiebreaker:
 			if self.ruleset.tb_ruleset == 'refdecide':
 				charts = self.setlist.select_related('icon').exclude(pk__in=list(chain(bans, rounds)))
-			elif self.ruleset.tb_ruleset == "banpick":
+			elif self.ruleset.tb_ruleset == 'banpick':
 				charts = self.setlist.select_related('icon').filter(tiebreaker=True).exclude(pk__in=bans)
-			elif self.ruleset.tb_ruleset == "bansave":
+			elif self.ruleset.tb_ruleset == 'bansave':
+				charts = self.setlist.select_related('icon').exclude(pk__in=list(chain(bans, rounds)))
+			elif self.ruleset.tb_ruleset == 'random':
 				charts = self.setlist.select_related('icon').exclude(pk__in=list(chain(bans, rounds)))
 			else:
 				charts = self.setlist.select_related('icon').filter(tiebreaker=True)
@@ -355,6 +359,11 @@ class MatchAbstract(models.Model):
 				picked = self.current_round.loser
 		elif self.tiebreaker and self.ruleset.tb_ruleset == 'banpick':
 			picked = self.current_round.loser
+		elif self.tiebreaker and self.ruleset.tb_ruleset == 'random':
+			picked = None
+			setlist = self.setlist_remaining
+			rand = random.randint(0, setlist.count() - 1)
+			chart = setlist[rand]
 		elif self.ruleset.pick_ruleset == "loserpicks":
 			picked = self.current_round.loser
 		else:

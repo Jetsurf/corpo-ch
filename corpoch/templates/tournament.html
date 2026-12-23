@@ -36,9 +36,15 @@ property="og:description">
 					<!--- Add join button? --->
 					<tr><td>Active Players</td><td>{{tournament.active_players.count|intcomma}}</td></tr>
 					<tr><td>Total Entrants</td><td>{{tournament.players.count|intcomma}}</td></tr>
+					{% if qualifier %}
+						<tr><td>Qualifier</td><td><a href="/qualifier/{{qualifier.id}}">{{qualifier}} Qualifier</a></td></tr>
+					{% endif %}
 					<tr><td>Matches</td><td>{{tournament.matches.count|intcomma}}</td></tr>
 					<tr><td>Songs Played</td><td>{{tournament.rounds.count|intcomma}}</td></tr>
 					<tr><td>Bans</td><td>{{tournament.bans.count|intcomma}}</td></tr>
+					{% if tournament.config.gsheet %}
+						<tr><td>Airtable</td><td><a href="{{tournament.config.gsheet}}">Google Sheets Link</a></td></tr>
+					{% endif %}
 					<tr><td>CH Version</td><td>{{tournament.config.version}}</td></tr>
 				</tbody>
 			</table>

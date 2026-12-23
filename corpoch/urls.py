@@ -25,6 +25,7 @@ urlpatterns = [
     path('tournament/<tournament_pk>', views.tournament_view, name="tournament"),
     path("match/<match_pk>/<round_pk>", views.round, name="round"),
     path("match/<match_pk>", views.match, name="match"),
+    path("qualifier/<qualifier_pk>", views.qualifier_view, name="qualifier"),
     path('update-live-matches/', views.update_livematches, name='update_livematches'),
     path('update-search/', views.update_search, name="update-search")
 ]

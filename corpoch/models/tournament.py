@@ -545,7 +545,7 @@ class Qualifier(models.Model):
 	gsheet = models.URLField(verbose_name="Submissions Google Sheet", null=True, blank=True, help_text="Google Sheet to submit qualifier scores to.")
 	output = models.BooleanField(verbose_name="Msg On Submission", default=True, help_text="Publically post in discord when user submits a qualifier.")
 	results_revealed = models.BooleanField(verbose_name="Qualifier results revealed", default=False, help_text="Are the scores of the qualifier submisisons made public")
-	stats = SchemaField(Stats, verbose_name="Player Stats", default=Stats, help_text="Player stats for all matches")
+	stats = SchemaField(Stats, verbose_name="Qualifier Stats", default=Stats, help_text="Qualifier stats from all submissions")
 	#Future: Add stats schema for qualifiers as a whole?
 
 	class Meta:
@@ -568,7 +568,22 @@ class Qualifier(models.Model):
 		"""
 		Alias for the usual label. This will get the current qualifier, in case revisions are present
 		"""
-		return self.charts.select_related().last()
+		return self.charts.select_related("icon").last()
+
+	def top_submissions(self):
+		"""
+		Top score from each individual player's submissions
+		"""
+		ret = []
+		for ply in TournamentPlayer.objects.all().select_related("user").filter(tournament=self.tournament):
+			objs = QualifierSubmission.objects.all().filter(player=ply)
+			subs = sorted(objs, key=lambda i: i.steg.players[0].score)
+			if len(subs) > 0 and len(subs) >= self.required_submissions:
+				ret.append(subs[-1])
+
+		ret = sorted(ret, key=lambda i: i.steg.players[0].score, reverse=True)
+
+		return ret
 
 class QualifierSubmission(models.Model):
 	"""
@@ -597,6 +612,11 @@ class QualifierSubmission(models.Model):
 			return self.steg.players[0].score
 		else:
 			return '-'
+
+	@property
+	def play_stats(self):
+		#Alias for steg.players[0]
+		return self.steg.players[0]
 
 	@property
 	def display_profile_name(self) -> str:

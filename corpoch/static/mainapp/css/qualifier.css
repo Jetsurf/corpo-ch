@@ -1,0 +1,23 @@
+#main {
+    display: flex;
+    justify-content: center;
+    overflow: visible;
+    flex-direction: row;
+    padding-top: 3vh;
+}
+
+#qualifier-info {
+    width: 45%;
+    justify-content: center;
+}
+
+#qualifier-play-stats {
+    width: 45%;
+    justify-content: center;
+}
+
+#leaderboard-stats {
+    width: 95%;
+    justify-content: center;
+    padding-left: 5%;
+}

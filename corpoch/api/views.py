@@ -128,7 +128,7 @@ class QualifierSubmissionViewSet(viewsets.ModelViewSet):
 	"""
 	API endpoint that gets and edits Tournament Qualifier Submissions for finished Qualifiers.
 	"""
-	queryset = corpomodels.QualifierSubmission.objects.all().filter(qualifier__end_time__lt=timezone.now() + timedelta(hours=2)).order_by("-submit_time")
+	queryset = corpomodels.QualifierSubmission.objects.all().filter(qualifier__results_revealed=True)
 	serializer_class = serializers.QualifierSubmissionSerializer
 
 class QualifierViewSet(viewsets.ModelViewSet):
