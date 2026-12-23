@@ -6,20 +6,14 @@
     padding-top: 3vh;
 }
 
-#chart-info {
+#qualifier-info {
     width: 45%;
     justify-content: center;
 }
 
-#chart-play-stats {
+#qualifier-play-stats {
     width: 45%;
     justify-content: center;
-}
-
-#chart-stats {
-    width: 95%;
-    justify-content: center;
-    padding-left: 5%;
 }
 
 #leaderboard-stats {
