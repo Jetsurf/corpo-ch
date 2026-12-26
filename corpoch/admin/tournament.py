@@ -361,19 +361,19 @@ class QualifierSubmissionAdmin(admin.ModelAdmin):
 		return obj.player.ch_name
 
 	def _miss(self, obj):
-		return obj.steg.players[0].notes_missed if len(obj.steg.players) > 0 else '-'
+		return obj.steg.players[0].notes_missed if obj.steg and len(obj.steg.players) > 0 else '-'
 
 	def _hit(self, obj):
-		return obj.steg.players[0].notes_hit if len(obj.steg.players) > 0 else '-'
+		return obj.steg.players[0].notes_hit if obj.steg and len(obj.steg.players) > 0 else '-'
 
 	def _excess(self, obj):
-		return obj.steg.players[0].excess_hits if len(obj.steg.players) > 0 and obj.steg.players[0].excess_hits > -1 else '-'
+		return obj.steg.players[0].excess_hits if obj.steg and len(obj.steg.players) > 0 and obj.steg.players[0].excess_hits > -1 else '-'
 
 	def _ghosts(self, obj):
-		return obj.steg.players[0].frets_ghosted if len(obj.steg.players) > 0 else '-'
+		return obj.steg.players[0].frets_ghosted if obj.steg and len(obj.steg.players) > 0 else '-'
 
 	def _phrases(self, obj):
-		return obj.steg.players[0].sp_phrases_earned if len(obj.steg.players) > 0 else '-'
+		return obj.steg.players[0].sp_phrases_earned if obj.steg and len(obj.steg.players) > 0 else '-'
 
 	def get_form(self, request, obj=None, **kwargs):
 		form = super(QualifierSubmissionAdmin, self).get_form(request, obj=obj, **kwargs)
