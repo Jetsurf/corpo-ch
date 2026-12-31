@@ -39,7 +39,13 @@ property="og:description"/>
 							<a href="{% url 'match' match.id %}">{{round.match.short_name}}</a>
 						</td></tr>
 						<tr><td>Round Num</td><td>{{round.num}}</td>
-						<tr><td>Picking Player</td><td><a href="{% url 'player' round.picked.id %}">{{round.picked}}</a></td></tr>
+                                                <tr><td>Picking Player</td>
+                                                {% if round.picked %}
+                                                        <td><a href="{% url 'player' round.picked.id %}">{{round.picked}}</a></td>
+                                                {% else %}
+                                                        <td>-<td?>
+                                                {% endif %}
+                                                </tr>
 						<tr><td>Chart Played</td>
 							<td>
 								<a href="{% url 'chart' round.chart.id %}">{{round.chart.tournament_name}}</a>
