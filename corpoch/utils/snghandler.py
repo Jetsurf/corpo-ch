@@ -76,6 +76,9 @@ class SNGHandler:
 
 	@property
 	def outputChartName(self):
+                name = None
+                charter = None
+                artist = None
 		for row in self._files:
 			filename = row[0]
 			if "song.ini" in filename:
